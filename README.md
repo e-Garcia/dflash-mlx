@@ -219,6 +219,20 @@ dflash models
 
 Models without a matching DFlash draft are rejected. Pass `--draft` explicitly to override the registry.
 
+**Qwen3.8-27B** isn't in the table above (no `Qwen3.8-27B-DFlash` draft has
+been published) but doesn't need any code change to try: `mlx-community/Qwen3.8-27B-4bit`
+shares Qwen3.6-27B's architecture exactly (`model_type=qwen3_5`, 64 layers,
+hidden_size 5120, vocab 248320), and target-ops resolution
+(`QwenGdnTargetOps.supports_model`) checks architecture, not checkpoint
+identity. `--draft z-lab/Qwen3.6-27B-DFlash --model mlx-community/Qwen3.8-27B-4bit`
+loads and generates. Measured locally it is *not* a net win, though — 58.6%
+acceptance / 2.4 tokens per cycle against Qwen3.8-27B, vs. 70.2% / 3.4 on the
+draft's own Qwen3.6-27B target, low enough that draft+verify overhead outweighs
+the savings (~8% slower than plain decoding in that run). Draft weights are
+trained via self-distillation against one specific target's own logits, so
+treat cross-generation pairings as an experiment to benchmark, not a
+free win, until a dedicated Qwen3.8 draft exists.
+
 ## CLI
 
 ```
